@@ -105,7 +105,7 @@ CI runs `just proto` and fails when the result differs from what is committed.
 Adopting a new generator version means setting `gen_version`, running
 `just proto`, and reviewing the diff.
 
-`meshoptions/meshoptions_test.go` checks that the four extensions are
+`meshoptions/meshoptions_test.go` checks that the seven extensions are
 registered by their full names.
 
 Tests that use the process router and registry call `freshSingletons`, which

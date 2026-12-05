@@ -8,7 +8,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoregistry"
 )
 
-func TestPackageRegistersTheFourExtensionsByFullName(t *testing.T) {
+func TestPackageRegistersTheSevenExtensionsByFullName(t *testing.T) {
 	check := func(name protoreflect.FullName, want protoreflect.ExtensionType, number protoreflect.FieldNumber, extendee protoreflect.FullName) {
 		got, err := protoregistry.GlobalTypes.FindExtensionByName(name)
 		if err != nil {
@@ -31,4 +31,7 @@ func TestPackageRegistersTheFourExtensionsByFullName(t *testing.T) {
 	check("mesh.consumer_group", meshoptions.E_ConsumerGroup, 50002, "google.protobuf.MethodOptions")
 	check("mesh.transport", meshoptions.E_Transport, 50004, "google.protobuf.FileOptions")
 	check("mesh.root_prefix", meshoptions.E_RootPrefix, 50005, "google.protobuf.FileOptions")
+	check("mesh.transport_option", meshoptions.E_TransportOption, 50003, "google.protobuf.MethodOptions")
+	check("mesh.template", meshoptions.E_Template, 50006, "google.protobuf.MethodOptions")
+	check("mesh.template_definition", meshoptions.E_TemplateDefinition, 50007, "google.protobuf.FileOptions")
 }
