@@ -34,6 +34,10 @@ internal/testproto/servicemaps/servicemaps.go   one ServiceMap per transport
 CI regenerates the output and fails when it differs from what is committed, so
 the reference always matches the pinned generator. The tests run against it.
 
+The reference definitions set no transport options. A method that sets some
+carries them in its target's `Metadata`, next to `transport`, and its endpoint
+or subscriber carries none.
+
 `shop/shop.protomesh.go`:
 
 ```go
@@ -139,8 +143,8 @@ on.
 
 | Function | Called by | What it does |
 |---|---|---|
-| `NewEndpoint[Req, Resp](target, consumerGroup, fn)` | an `RPCService`'s `Endpoints()` | Builds the `mesh.Endpoint` that decodes the request, calls `fn`, and encodes the reply, as described under [Handlers](handlers.md). |
-| `NewSubscriber[Req](target, consumerGroup, fn)` | an `RPCService`'s `Subscribers()` | Builds the `mesh.Subscriber` that decodes the message and calls `fn`. |
+| `NewEndpoint[Req, Resp](target, consumerGroup, fn)` | an `RPCService`'s `Endpoints()` | Builds the `mesh.Endpoint` with `consumerGroup` as its `ConsumerGroup`, which decodes the request, calls `fn`, and encodes the reply, as described under [Handlers](handlers.md). |
+| `NewSubscriber[Req](target, consumerGroup, fn)` | an `RPCService`'s `Subscribers()` | Builds the `mesh.Subscriber` with `consumerGroup` as its `ConsumerGroup`, which decodes the message and calls `fn`. |
 | `Call[Req, Resp](ctx, target, req, md)` | a `ROUTE` method of an `RPCClient` | Sends the request and decodes the reply, as described under [Calling](calling.md). |
 | `Publish[Req](ctx, target, req, md)` | a `TOPIC` method of an `RPCClient` | Publishes the message. |
 

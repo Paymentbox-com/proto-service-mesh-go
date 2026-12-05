@@ -178,7 +178,7 @@ func TestEndpointRepliesAMeshErrorWithTheReplyMetadataTheHandlerSets(t *testing.
 
 func TestEndpointDropsOptionKeysTheHandlerSetsOnItsReply(t *testing.T) {
 	ep := protomesh.NewEndpoint(shop.OrderTargets.Place, "", func(ctx context.Context, _ *shop.Order) (*shop.Order, error) {
-		protomesh.SetReplyMetadata(ctx, map[string]string{"Request-Id": "7", "Mesh-Option-request_timeout": "2s"})
+		protomesh.SetReplyMetadata(ctx, map[string]string{"Request-Id": "7", "Transport-Option-request_timeout": "2000"})
 		return order("reply"), nil
 	})
 
@@ -190,8 +190,8 @@ func TestEndpointDropsOptionKeysTheHandlerSetsOnItsReply(t *testing.T) {
 	if reply.Metadata["Request-Id"] != "7" {
 		t.Errorf("reply metadata = %v, want Request-Id", reply.Metadata)
 	}
-	if v, ok := reply.Metadata["Mesh-Option-request_timeout"]; ok {
-		t.Errorf("reply metadata carries Mesh-Option-request_timeout = %q, want it dropped", v)
+	if v, ok := reply.Metadata["Transport-Option-request_timeout"]; ok {
+		t.Errorf("reply metadata carries Transport-Option-request_timeout = %q, want it dropped", v)
 	}
 }
 
@@ -403,30 +403,6 @@ func TestIncomingMetadataOutsideAHandlerIsNil(t *testing.T) {
 	}
 }
 
-func TestNewEndpointAndNewSubscriberPutTheConsumerGroupInMetadata(t *testing.T) {
-	ep := protomesh.NewEndpoint(shop.OrderTargets.Place, "orders", func(context.Context, *shop.Order) (*shop.Order, error) { return nil, nil })
-	sub := protomesh.NewSubscriber(shop.OrderTargets.Placed, "audit", func(context.Context, *shop.Order) error { return nil })
-
-	if got := ep.Metadata[mesh.ConsumerGroupKey]; got != "orders" {
-		t.Errorf("endpoint consumer_group = %q, want orders", got)
-	}
-	if got := sub.Metadata[mesh.ConsumerGroupKey]; got != "audit" {
-		t.Errorf("subscriber consumer_group = %q, want audit", got)
-	}
-}
-
-func TestNewEndpointAndNewSubscriberWithoutAConsumerGroupSetNoMetadata(t *testing.T) {
-	ep := protomesh.NewEndpoint(shop.OrderTargets.Place, "", func(context.Context, *shop.Order) (*shop.Order, error) { return nil, nil })
-	sub := protomesh.NewSubscriber(shop.OrderTargets.Placed, "", func(context.Context, *shop.Order) error { return nil })
-
-	if _, set := ep.Metadata[mesh.ConsumerGroupKey]; set {
-		t.Errorf("endpoint metadata = %v, want no consumer_group", ep.Metadata)
-	}
-	if _, set := sub.Metadata[mesh.ConsumerGroupKey]; set {
-		t.Errorf("subscriber metadata = %v, want no consumer_group", sub.Metadata)
-	}
-}
-
 func TestSubscriberWarnsOnceForMessagesFromAnOlderVersion(t *testing.T) {
 	logs := captureWarnings(t)
 	sub := protomesh.NewSubscriber(shop.OrderTargets.Placed, "", func(context.Context, *shop.Order) error { return nil })
@@ -441,5 +417,21 @@ func TestSubscriberWarnsOnceForMessagesFromAnOlderVersion(t *testing.T) {
 	want := `level=WARN msg="protomesh: message carries a deprecated metadata key; the sender runs an older version" key=Content-Type replacement=Mesh-Content-Type target="[shop OrderService Placed]"` + "\n"
 	if logs.String() != want {
 		t.Errorf("logged %q, want %q", logs.String(), want)
+	}
+}
+
+func TestNewEndpointSetsTheConsumerGroupFieldAndNoMetadata(t *testing.T) {
+	ep := protomesh.NewEndpoint(shop.OrderTargets.Place, "orders", func(context.Context, *shop.Order) (*shop.Order, error) { return nil, nil })
+
+	if ep.ConsumerGroup != "orders" || len(ep.Metadata) != 0 {
+		t.Errorf("ConsumerGroup = %q, Metadata = %v, want orders and none", ep.ConsumerGroup, ep.Metadata)
+	}
+}
+
+func TestNewSubscriberSetsTheConsumerGroupFieldAndNoMetadata(t *testing.T) {
+	sub := protomesh.NewSubscriber(shop.OrderTargets.Placed, "audit", func(context.Context, *shop.Order) error { return nil })
+
+	if sub.ConsumerGroup != "audit" || len(sub.Metadata) != 0 {
+		t.Errorf("ConsumerGroup = %q, Metadata = %v, want audit and none", sub.ConsumerGroup, sub.Metadata)
 	}
 }

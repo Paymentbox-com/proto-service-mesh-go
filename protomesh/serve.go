@@ -12,14 +12,14 @@ import (
 )
 
 // NewEndpoint wraps fn as the mesh.Endpoint for a ROUTE target. consumerGroup
-// is the method's consumer_group option, or "" when it has none, and goes in
-// the Endpoint's metadata. The handler
+// is the method's consumer_group option, or "" when it has none, and is the
+// Endpoint's ConsumerGroup. The Endpoint's metadata is empty. The handler
 // decodes the request into a fresh Req, exposes the message metadata through
 // IncomingMetadata, and replies with the encoded Resp under Mesh-Content-Type
 // application/x-protobuf.
 //
 // The reply carries the metadata fn sets with SetReplyMetadata, without keys
-// that start with OptionPrefix, on a successful reply and on a MeshError
+// that start with TransportOptionPrefix, on a successful reply and on a MeshError
 // reply. The package sets Mesh-Content-Type, Mesh-Status, Content-Type, and
 // Grpc-Status itself and drops the application's values for them, and a
 // successful reply carries no status.
@@ -36,8 +36,8 @@ import (
 // message type. The handler never returns an error to the runtime.
 func NewEndpoint[Req, Resp proto.Message](t mesh.Target, consumerGroup string, fn func(context.Context, Req) (Resp, error)) mesh.Endpoint {
 	return mesh.Endpoint{
-		Target:   t,
-		Metadata: consumerGroupMetadata(consumerGroup),
+		Target:        t,
+		ConsumerGroup: consumerGroup,
 		Handler: func(ctx context.Context, m mesh.Message) (mesh.Message, error) {
 			legacy := legacyContentType(t, m.Metadata)
 			req, err := decode[Req]("request", m.Payload)
@@ -61,8 +61,8 @@ func NewEndpoint[Req, Resp proto.Message](t mesh.Target, consumerGroup string, f
 
 // NewSubscriber wraps fn as the mesh.Subscriber for a TOPIC target.
 // consumerGroup is the method's consumer_group option, or "" when it has
-// none, and goes in the Subscriber's metadata. The
-// handler decodes the message into a fresh Req, exposes the message metadata
+// none, and is the Subscriber's ConsumerGroup. The Subscriber's metadata is
+// empty. The handler decodes the message into a fresh Req, exposes the message metadata
 // through IncomingMetadata, and returns fn's error to the runtime unchanged.
 // A message that carries Content-Type without Mesh-Content-Type logs a
 // warning on the first such message for t.
@@ -70,8 +70,8 @@ func NewEndpoint[Req, Resp proto.Message](t mesh.Target, consumerGroup string, f
 // Panics are not recovered.
 func NewSubscriber[Req proto.Message](t mesh.Target, consumerGroup string, fn func(context.Context, Req) error) mesh.Subscriber {
 	return mesh.Subscriber{
-		Target:   t,
-		Metadata: consumerGroupMetadata(consumerGroup),
+		Target:        t,
+		ConsumerGroup: consumerGroup,
 		Handler: func(ctx context.Context, m mesh.Message) error {
 			legacyContentType(t, m.Metadata)
 			req, err := decode[Req]("request", m.Payload)
@@ -142,14 +142,4 @@ func replyMetadata(md map[string]string, legacy bool) map[string]string {
 		out[ContentTypeKey] = ContentTypeProtobuf
 	}
 	return out
-}
-
-// consumerGroupMetadata is the metadata of a generated Endpoint or
-// Subscriber: consumer_group when the method sets one, and nothing
-// otherwise.
-func consumerGroupMetadata(group string) map[string]string {
-	if group == "" {
-		return nil
-	}
-	return map[string]string{mesh.ConsumerGroupKey: group}
 }

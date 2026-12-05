@@ -78,8 +78,8 @@ in a group handles a given message, and every group receives it. It is resolved
 in this order:
 
 1. The value `WithConsumerGroup` gives when the service is registered.
-2. The `consumer_group` option on the method in the definitions, which the
-   generated code carries.
+2. The `consumer_group` option on the method in the definitions, or on its
+   template, which the generated code sets as the `ConsumerGroup` field.
 3. The deployment group of the runtime that serves it.
 
 `WithConsumerGroup(target, "")` removes the generated value, so the runtime's
@@ -90,6 +90,30 @@ last value wins.
 `Register` panics when `WithConsumerGroup` names a target that is not one of the
 service's rpc methods. Registering happens at boot, so the mistake stops the
 process before it serves anything, and nothing of that service is registered.
+
+### Setting a Transport Option
+
+`Register` also takes options that set a transport option on the service's
+endpoints and subscribers, by target and key:
+
+```go
+protomesh.Register(shop.OrderService{Place: orders.Place, Placed: orders.Placed},
+    protomesh.WithTransportOption(shop.OrderTargets.Placed, "ack_wait", "300000"))
+```
+
+`WithTransportOption` writes the key into the metadata of the endpoint or
+subscriber for the target. The transport reads that metadata before the
+target's, so the value replaces the target's for this process only.
+
+A value is used as written, so `""` sets the key to `""`. An override replaces
+the target's value and cannot remove a key. When one target and key are given
+more than once, the last value wins. `WithConsumerGroup` and
+`WithTransportOption` are applied in the order given.
+
+`Register` panics when `WithTransportOption` names a target that is not one of
+the service's rpc methods. `WithTransportOption` panics for the key
+`transport`, which the router reads from the target, and the key
+`consumer_group`, which `WithConsumerGroup` sets.
 
 ## Constructing and Starting an RPCRuntime
 

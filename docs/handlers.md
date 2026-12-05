@@ -62,6 +62,19 @@ protomesh.Register(shop.OrderService{Place: orders.Place, Placed: orders.Placed}
 A nil field is not served, so a process can implement only some of a
 service's rpc methods.
 
+## Endpoints and Subscribers
+
+`Endpoints()` and `Subscribers()` on a generated service return one
+`mesh.Endpoint` or `mesh.Subscriber` per set field. Each one's
+`ConsumerGroup` is the method's `consumer_group` option, or `""` when the
+method has none, so the runtime's deployment group applies.
+
+Its `Metadata` is empty. `Register` writes into it when an application sets a
+transport option for the target, as described under
+[Setting a Transport Option](setup.md#setting-a-transport-option). The
+transport reads that metadata when it serves the endpoint or subscriber,
+before the target's metadata.
+
 ## Endpoint Handlers
 
 A `ROUTE` handler receives the decoded request and returns the response or an
@@ -125,7 +138,8 @@ carries that metadata on success and on a `*MeshError` reply, including the
 The package sets `Mesh-Content-Type` and `Mesh-Status` itself, along with the
 deprecated `Content-Type` and `Grpc-Status`, and drops the application's
 values for all four. A successful reply carries no status. Keys that start
-with `Mesh-Option-` are removed from the reply's metadata.
+with `Transport-Option-` are removed from the reply's metadata before it is
+sent.
 
 ```go
 func (o *Orders) Place(ctx context.Context, req *shop.Order) (*shop.Order, error) {

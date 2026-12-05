@@ -7,6 +7,10 @@ It carries protobuf messages over any transport that implements the
 through the Go contract in
 [service-mesh-go](https://github.com/Paymentbox-com/service-mesh-go).
 
+This library implements the Proto Service Mesh API v0.13.0.
+
+This library is compatible with the Service Mesh API Specification v0.5.0.
+
 The `protomesh` package holds the specification's non-generated types:
 * `TransportRouter`
 * `Registry`

@@ -72,6 +72,130 @@ func (Kind) EnumDescriptor() ([]byte, []int) {
 	return file_mesh_options_proto_rawDescGZIP(), []int{0}
 }
 
+// TransportOption is one transport setting. The key and value are opaque
+// strings that the transport defines, and the value is used as written.
+type TransportOption struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransportOption) Reset() {
+	*x = TransportOption{}
+	mi := &file_mesh_options_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransportOption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransportOption) ProtoMessage() {}
+
+func (x *TransportOption) ProtoReflect() protoreflect.Message {
+	mi := &file_mesh_options_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransportOption.ProtoReflect.Descriptor instead.
+func (*TransportOption) Descriptor() ([]byte, []int) {
+	return file_mesh_options_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *TransportOption) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *TransportOption) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+// Template is a named set of method options. Its name is unique across the
+// definitions directory.
+type Template struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Name            string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Kind            *Kind                  `protobuf:"varint,2,opt,name=kind,proto3,enum=mesh.Kind,oneof" json:"kind,omitempty"`
+	ConsumerGroup   *string                `protobuf:"bytes,3,opt,name=consumer_group,json=consumerGroup,proto3,oneof" json:"consumer_group,omitempty"`
+	TransportOption []*TransportOption     `protobuf:"bytes,4,rep,name=transport_option,json=transportOption,proto3" json:"transport_option,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Template) Reset() {
+	*x = Template{}
+	mi := &file_mesh_options_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Template) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Template) ProtoMessage() {}
+
+func (x *Template) ProtoReflect() protoreflect.Message {
+	mi := &file_mesh_options_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Template.ProtoReflect.Descriptor instead.
+func (*Template) Descriptor() ([]byte, []int) {
+	return file_mesh_options_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Template) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Template) GetKind() Kind {
+	if x != nil && x.Kind != nil {
+		return *x.Kind
+	}
+	return Kind_ROUTE
+}
+
+func (x *Template) GetConsumerGroup() string {
+	if x != nil && x.ConsumerGroup != nil {
+		return *x.ConsumerGroup
+	}
+	return ""
+}
+
+func (x *Template) GetTransportOption() []*TransportOption {
+	if x != nil {
+		return x.TransportOption
+	}
+	return nil
+}
+
 var file_mesh_options_proto_extTypes = []protoimpl.ExtensionInfo{
 	{
 		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
@@ -90,6 +214,22 @@ var file_mesh_options_proto_extTypes = []protoimpl.ExtensionInfo{
 		Filename:      "mesh/options.proto",
 	},
 	{
+		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
+		ExtensionType: ([]*TransportOption)(nil),
+		Field:         50003,
+		Name:          "mesh.transport_option",
+		Tag:           "bytes,50003,rep,name=transport_option",
+		Filename:      "mesh/options.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
+		ExtensionType: (*string)(nil),
+		Field:         50006,
+		Name:          "mesh.template",
+		Tag:           "bytes,50006,opt,name=template",
+		Filename:      "mesh/options.proto",
+	},
+	{
 		ExtendedType:  (*descriptorpb.FileOptions)(nil),
 		ExtensionType: (*string)(nil),
 		Field:         50004,
@@ -103,6 +243,14 @@ var file_mesh_options_proto_extTypes = []protoimpl.ExtensionInfo{
 		Field:         50005,
 		Name:          "mesh.root_prefix",
 		Tag:           "bytes,50005,opt,name=root_prefix",
+		Filename:      "mesh/options.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.FileOptions)(nil),
+		ExtensionType: ([]*Template)(nil),
+		Field:         50007,
+		Name:          "mesh.template_definition",
+		Tag:           "bytes,50007,rep,name=template_definition",
 		Filename:      "mesh/options.proto",
 	},
 }
@@ -119,6 +267,17 @@ var (
 	//
 	// optional string consumer_group = 50002;
 	E_ConsumerGroup = &file_mesh_options_proto_extTypes[1]
+	// A transport setting carried by the target generated from this method, as
+	// the default for every caller and receiver. The key is given at most once
+	// per method, and is neither transport nor consumer_group.
+	//
+	// repeated mesh.TransportOption transport_option = 50003;
+	E_TransportOption = &file_mesh_options_proto_extTypes[2]
+	// Names the template whose settings apply to this method. The method's own
+	// settings take precedence over the template's.
+	//
+	// optional string template = 50006;
+	E_Template = &file_mesh_options_proto_extTypes[3]
 )
 
 // Extension fields to descriptorpb.FileOptions.
@@ -127,27 +286,45 @@ var (
 	// Exactly one file per top-level directory sets it.
 	//
 	// optional string transport = 50004;
-	E_Transport = &file_mesh_options_proto_extTypes[2]
+	E_Transport = &file_mesh_options_proto_extTypes[4]
 	// Prefixes every name the file's directory adds to a root package or module.
 	//
 	// optional string root_prefix = 50005;
-	E_RootPrefix = &file_mesh_options_proto_extTypes[3]
+	E_RootPrefix = &file_mesh_options_proto_extTypes[5]
+	// Defines templates that a method in any directory can name.
+	//
+	// repeated mesh.Template template_definition = 50007;
+	E_TemplateDefinition = &file_mesh_options_proto_extTypes[6]
 )
 
 var File_mesh_options_proto protoreflect.FileDescriptor
 
 const file_mesh_options_proto_rawDesc = "" +
 	"\n" +
-	"\x12mesh/options.proto\x12\x04mesh\x1a google/protobuf/descriptor.proto*\x1c\n" +
+	"\x12mesh/options.proto\x12\x04mesh\x1a google/protobuf/descriptor.proto\"9\n" +
+	"\x0fTransportOption\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\"\xcd\x01\n" +
+	"\bTemplate\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\n" +
+	".mesh.KindH\x00R\x04kind\x88\x01\x01\x12*\n" +
+	"\x0econsumer_group\x18\x03 \x01(\tH\x01R\rconsumerGroup\x88\x01\x01\x12@\n" +
+	"\x10transport_option\x18\x04 \x03(\v2\x15.mesh.TransportOptionR\x0ftransportOptionB\a\n" +
+	"\x05_kindB\x11\n" +
+	"\x0f_consumer_group*\x1c\n" +
 	"\x04Kind\x12\t\n" +
 	"\x05ROUTE\x10\x00\x12\t\n" +
 	"\x05TOPIC\x10\x01:@\n" +
 	"\x04kind\x12\x1e.google.protobuf.MethodOptions\x18ц\x03 \x01(\x0e2\n" +
 	".mesh.KindR\x04kind:G\n" +
-	"\x0econsumer_group\x12\x1e.google.protobuf.MethodOptions\x18҆\x03 \x01(\tR\rconsumerGroup:<\n" +
+	"\x0econsumer_group\x12\x1e.google.protobuf.MethodOptions\x18҆\x03 \x01(\tR\rconsumerGroup:b\n" +
+	"\x10transport_option\x12\x1e.google.protobuf.MethodOptions\x18ӆ\x03 \x03(\v2\x15.mesh.TransportOptionR\x0ftransportOption:<\n" +
+	"\btemplate\x12\x1e.google.protobuf.MethodOptions\x18ֆ\x03 \x01(\tR\btemplate:<\n" +
 	"\ttransport\x12\x1c.google.protobuf.FileOptions\x18Ԇ\x03 \x01(\tR\ttransport:?\n" +
 	"\vroot_prefix\x12\x1c.google.protobuf.FileOptions\x18Ն\x03 \x01(\tR\n" +
-	"rootPrefixB=Z;github.com/Paymentbox-com/proto-service-mesh-go/meshoptionsb\x06proto3"
+	"rootPrefix:_\n" +
+	"\x13template_definition\x12\x1c.google.protobuf.FileOptions\x18׆\x03 \x03(\v2\x0e.mesh.TemplateR\x12templateDefinitionB=Z;github.com/Paymentbox-com/proto-service-mesh-go/meshoptionsb\x06proto3"
 
 var (
 	file_mesh_options_proto_rawDescOnce sync.Once
@@ -162,22 +339,32 @@ func file_mesh_options_proto_rawDescGZIP() []byte {
 }
 
 var file_mesh_options_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_mesh_options_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_mesh_options_proto_goTypes = []any{
 	(Kind)(0),                          // 0: mesh.Kind
-	(*descriptorpb.MethodOptions)(nil), // 1: google.protobuf.MethodOptions
-	(*descriptorpb.FileOptions)(nil),   // 2: google.protobuf.FileOptions
+	(*TransportOption)(nil),            // 1: mesh.TransportOption
+	(*Template)(nil),                   // 2: mesh.Template
+	(*descriptorpb.MethodOptions)(nil), // 3: google.protobuf.MethodOptions
+	(*descriptorpb.FileOptions)(nil),   // 4: google.protobuf.FileOptions
 }
 var file_mesh_options_proto_depIdxs = []int32{
-	1, // 0: mesh.kind:extendee -> google.protobuf.MethodOptions
-	1, // 1: mesh.consumer_group:extendee -> google.protobuf.MethodOptions
-	2, // 2: mesh.transport:extendee -> google.protobuf.FileOptions
-	2, // 3: mesh.root_prefix:extendee -> google.protobuf.FileOptions
-	0, // 4: mesh.kind:type_name -> mesh.Kind
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	4, // [4:5] is the sub-list for extension type_name
-	0, // [0:4] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: mesh.Template.kind:type_name -> mesh.Kind
+	1,  // 1: mesh.Template.transport_option:type_name -> mesh.TransportOption
+	3,  // 2: mesh.kind:extendee -> google.protobuf.MethodOptions
+	3,  // 3: mesh.consumer_group:extendee -> google.protobuf.MethodOptions
+	3,  // 4: mesh.transport_option:extendee -> google.protobuf.MethodOptions
+	3,  // 5: mesh.template:extendee -> google.protobuf.MethodOptions
+	4,  // 6: mesh.transport:extendee -> google.protobuf.FileOptions
+	4,  // 7: mesh.root_prefix:extendee -> google.protobuf.FileOptions
+	4,  // 8: mesh.template_definition:extendee -> google.protobuf.FileOptions
+	0,  // 9: mesh.kind:type_name -> mesh.Kind
+	1,  // 10: mesh.transport_option:type_name -> mesh.TransportOption
+	2,  // 11: mesh.template_definition:type_name -> mesh.Template
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	9,  // [9:12] is the sub-list for extension type_name
+	2,  // [2:9] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_mesh_options_proto_init() }
@@ -185,19 +372,21 @@ func file_mesh_options_proto_init() {
 	if File_mesh_options_proto != nil {
 		return
 	}
+	file_mesh_options_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mesh_options_proto_rawDesc), len(file_mesh_options_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   0,
-			NumExtensions: 4,
+			NumMessages:   2,
+			NumExtensions: 7,
 			NumServices:   0,
 		},
 		GoTypes:           file_mesh_options_proto_goTypes,
 		DependencyIndexes: file_mesh_options_proto_depIdxs,
 		EnumInfos:         file_mesh_options_proto_enumTypes,
+		MessageInfos:      file_mesh_options_proto_msgTypes,
 		ExtensionInfos:    file_mesh_options_proto_extTypes,
 	}.Build()
 	File_mesh_options_proto = out.File

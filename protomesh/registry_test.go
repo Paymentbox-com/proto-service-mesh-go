@@ -46,8 +46,11 @@ func TestRegisterAcceptsAGeneratedService(t *testing.T) {
 	if len(subscribers) != 1 || !subscribers[0].Target.Equal(shop.OrderTargets.Placed) {
 		t.Errorf("Subscribers = %v, want Placed", subscribers)
 	}
-	if got := subscribers[0].Metadata[mesh.ConsumerGroupKey]; got != "audit" {
-		t.Errorf("Placed consumer_group = %q, want the generated audit", got)
+	if got := subscribers[0].ConsumerGroup; got != "audit" {
+		t.Errorf("Placed ConsumerGroup = %q, want the generated audit", got)
+	}
+	if len(subscribers[0].Metadata) != 0 {
+		t.Errorf("Placed metadata = %v, want none", subscribers[0].Metadata)
 	}
 }
 
@@ -71,8 +74,8 @@ func TestWithConsumerGroupReplacesTheGeneratedGroupOfASubscriber(t *testing.T) {
 
 	registry.Register(orderService(), protomesh.WithConsumerGroup(shop.OrderTargets.Placed, "billing-ledger"))
 
-	if got := registry.Subscribers()[0].Metadata[mesh.ConsumerGroupKey]; got != "billing-ledger" {
-		t.Errorf("Placed consumer_group = %q, want billing-ledger", got)
+	if got := registry.Subscribers()[0].ConsumerGroup; got != "billing-ledger" {
+		t.Errorf("Placed ConsumerGroup = %q, want billing-ledger", got)
 	}
 }
 
@@ -81,8 +84,8 @@ func TestWithConsumerGroupSetsTheGroupOfAnEndpoint(t *testing.T) {
 
 	registry.Register(orderService(), protomesh.WithConsumerGroup(shop.OrderTargets.Place, "orders"))
 
-	if got := registry.Endpoints()[0].Metadata[mesh.ConsumerGroupKey]; got != "orders" {
-		t.Errorf("Place consumer_group = %q, want orders", got)
+	if got := registry.Endpoints()[0].ConsumerGroup; got != "orders" {
+		t.Errorf("Place ConsumerGroup = %q, want orders", got)
 	}
 }
 
@@ -91,8 +94,8 @@ func TestWithConsumerGroupEmptyRemovesTheGeneratedGroup(t *testing.T) {
 
 	registry.Register(orderService(), protomesh.WithConsumerGroup(shop.OrderTargets.Placed, ""))
 
-	if md := registry.Subscribers()[0].Metadata; md[mesh.ConsumerGroupKey] != "" {
-		t.Errorf("Placed metadata = %v, want no consumer_group", md)
+	if got := registry.Subscribers()[0].ConsumerGroup; got != "" {
+		t.Errorf("Placed ConsumerGroup = %q, want none", got)
 	}
 }
 
@@ -103,8 +106,8 @@ func TestWithConsumerGroupLastValueForATargetWins(t *testing.T) {
 		protomesh.WithConsumerGroup(shop.OrderTargets.Placed, "first"),
 		protomesh.WithConsumerGroup(shop.OrderTargets.Placed, "second"))
 
-	if got := registry.Subscribers()[0].Metadata[mesh.ConsumerGroupKey]; got != "second" {
-		t.Errorf("Placed consumer_group = %q, want second", got)
+	if got := registry.Subscribers()[0].ConsumerGroup; got != "second" {
+		t.Errorf("Placed ConsumerGroup = %q, want second", got)
 	}
 }
 
@@ -121,4 +124,81 @@ func TestWithConsumerGroupPanicsForATargetOutsideTheService(t *testing.T) {
 	}()
 
 	registry.Register(orderService(), protomesh.WithConsumerGroup(topic("mem", "billing", "Invoice", "Made"), "x"))
+}
+
+func TestWithTransportOptionSetsAKeyInASubscribersMetadata(t *testing.T) {
+	registry := protomesh.NewRegistry()
+
+	registry.Register(orderService(), protomesh.WithTransportOption(shop.OrderTargets.Placed, "ack_wait", "300000"))
+
+	if md := registry.Subscribers()[0].Metadata; len(md) != 1 || md["ack_wait"] != "300000" {
+		t.Errorf("Placed metadata = %v, want only ack_wait 300000", md)
+	}
+}
+
+func TestWithTransportOptionSetsAKeyInAnEndpointsMetadata(t *testing.T) {
+	registry := protomesh.NewRegistry()
+
+	registry.Register(orderService(), protomesh.WithTransportOption(shop.OrderTargets.Place, "concurrency", "4"))
+
+	if md := registry.Endpoints()[0].Metadata; len(md) != 1 || md["concurrency"] != "4" {
+		t.Errorf("Place metadata = %v, want only concurrency 4", md)
+	}
+}
+
+func TestWithTransportOptionLastValueForAKeyWins(t *testing.T) {
+	registry := protomesh.NewRegistry()
+
+	registry.Register(orderService(),
+		protomesh.WithTransportOption(shop.OrderTargets.Placed, "ack_wait", "1000"),
+		protomesh.WithTransportOption(shop.OrderTargets.Placed, "ack_wait", "2000"))
+
+	if got := registry.Subscribers()[0].Metadata["ack_wait"]; got != "2000" {
+		t.Errorf("Placed ack_wait = %q, want 2000", got)
+	}
+}
+
+func TestWithTransportOptionEmptyValueSetsTheKeyToEmpty(t *testing.T) {
+	registry := protomesh.NewRegistry()
+
+	registry.Register(orderService(), protomesh.WithTransportOption(shop.OrderTargets.Placed, "ack_wait", ""))
+
+	if v, ok := registry.Subscribers()[0].Metadata["ack_wait"]; !ok || v != "" {
+		t.Errorf("Placed ack_wait = %q, present %v, want present and empty", v, ok)
+	}
+}
+
+func TestWithTransportOptionPanicsForTheKeyTransport(t *testing.T) {
+	defer func() {
+		if msg, _ := recover().(string); !strings.Contains(msg, `"transport"`) {
+			t.Errorf("panic = %q, want one naming the key transport", msg)
+		}
+	}()
+
+	protomesh.WithTransportOption(shop.OrderTargets.Placed, "transport", "nats")
+}
+
+func TestWithTransportOptionPanicsForTheKeyConsumerGroup(t *testing.T) {
+	defer func() {
+		if msg, _ := recover().(string); !strings.Contains(msg, `"consumer_group"`) {
+			t.Errorf("panic = %q, want one naming the key consumer_group", msg)
+		}
+	}()
+
+	protomesh.WithTransportOption(shop.OrderTargets.Placed, "consumer_group", "audit")
+}
+
+func TestWithTransportOptionPanicsForATargetOutsideTheService(t *testing.T) {
+	registry := protomesh.NewRegistry()
+	defer func() {
+		msg, _ := recover().(string)
+		if !strings.Contains(msg, "WithTransportOption") || !strings.Contains(msg, "[billing Invoice Made]") {
+			t.Errorf("panic = %q, want one naming the option and the target", msg)
+		}
+		if len(registry.Endpoints()) != 0 || len(registry.Subscribers()) != 0 {
+			t.Error("the service was registered despite the panic")
+		}
+	}()
+
+	registry.Register(orderService(), protomesh.WithTransportOption(topic("mem", "billing", "Invoice", "Made"), "ack_wait", "1000"))
 }

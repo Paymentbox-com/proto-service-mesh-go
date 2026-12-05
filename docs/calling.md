@@ -14,7 +14,7 @@ method returns the decoded response, the reply's metadata, and an error. A
 ```go
 md := map[string]string{
     "Tenant": "acme",
-    protomesh.OptionPrefix + "request_timeout": "2s",
+    protomesh.TransportOptionPrefix + "request_timeout": "2000",
 }
 
 order, reply, err := shop.OrderClient.Place(ctx, &shop.Order{Item: proto.String("book")}, md)
@@ -44,14 +44,22 @@ err = shop.OrderClient.Placed(ctx, event, md)
 
 ## Metadata and Transport Options
 
-The keys of the metadata map that start with `Mesh-Option-`
-(`protomesh.OptionPrefix`) are transport options. `Call` and `Publish` remove
-them from the message metadata and pass each one to the transport's `Request`
-or `Publish` options with the prefix removed. The match is exact and
-case-sensitive.
+The keys of the metadata map that start with `Transport-Option-`
+(`protomesh.TransportOptionPrefix`) are transport options. `Call` and
+`Publish` remove them from the message metadata, so they are not sent with the
+message, and pass each one to the transport's `Request` or `Publish` options
+with the prefix removed. The match is exact and case-sensitive.
 
-For example, `Mesh-Option-request_timeout: 2s` reaches the transport as the
-option `request_timeout: 2s`.
+For example, `Transport-Option-request_timeout: 2000` reaches the transport as
+the option `request_timeout: 2000`.
+
+A generated target carries its method's transport options in its metadata, as
+defaults. The transport reads a caller's options before the target's, so a
+caller's `request_timeout` replaces the one on the target for that call.
+
+What the transport does with an option is up to the transport. It may send a
+value based on an option along with the message, such as the time left before
+a timeout, and each transport documents which of its options it sends and how.
 
 Every other key is sent as message metadata. The caller's map is not modified.
 A nil map sends a message whose only metadata is `Mesh-Content-Type`, with no
@@ -62,7 +70,7 @@ options.
 The map a `ROUTE` method returns is a copy of the reply's metadata, on a
 successful reply and on a `*MeshError` reply. It is nil when no reply
 arrived, such as on a transport error. Reply metadata never carries keys that
-start with `Mesh-Option-`. The serving side drops them from what a handler
+start with `Transport-Option-`. The serving side drops them from what a handler
 sets with `SetReplyMetadata`, and the calling side drops them from the reply
 it receives.
 
