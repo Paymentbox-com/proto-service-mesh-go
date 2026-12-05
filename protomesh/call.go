@@ -15,13 +15,13 @@ import (
 // DefaultTransportRouter holds for t's transport metadata and decodes the
 // reply into a fresh Resp.
 //
-// The keys of md that start with OptionPrefix are transport options: the
+// The keys of md that start with TransportOptionPrefix are transport options: the
 // transport's Request receives each one with the prefix removed. The other
 // keys of md are the message metadata. The package sets Mesh-Content-Type
 // and drops any Mesh-Status, Content-Type, or Grpc-Status in md.
 //
 // The returned map is a copy of the reply's metadata without keys that
-// start with OptionPrefix, on a successful reply and on a MeshError reply.
+// start with TransportOptionPrefix, on a successful reply and on a MeshError reply.
 // It is nil when no reply arrived.
 //
 // Mesh-Status on the reply is read before the payload, or Grpc-Status when
@@ -90,12 +90,12 @@ func prepare(t mesh.Target, req proto.Message, md map[string]string) (mesh.Clien
 }
 
 // splitOptions returns a copy of md without the keys that start with
-// OptionPrefix, and a map of those keys with the prefix removed.
+// TransportOptionPrefix, and a map of those keys with the prefix removed.
 func splitOptions(md map[string]string) (map[string]string, map[string]string) {
 	rest := make(map[string]string, len(md)+1)
 	opts := map[string]string{}
 	for k, v := range md {
-		if name, ok := strings.CutPrefix(k, OptionPrefix); ok {
+		if name, ok := strings.CutPrefix(k, TransportOptionPrefix); ok {
 			opts[name] = v
 		} else {
 			rest[k] = v

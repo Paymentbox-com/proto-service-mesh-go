@@ -87,20 +87,20 @@ func TestCallPassesOptionKeysAsTransportOptions(t *testing.T) {
 	hub := serveMem(t, shop.OrderService{
 		Place: func(context.Context, *shop.Order) (*shop.Order, error) { return &shop.Order{}, nil },
 	})
-	md := map[string]string{"Request-Id": "7", "Mesh-Option-request_timeout": "2s"}
+	md := map[string]string{"Request-Id": "7", "Transport-Option-request_timeout": "2000"}
 
 	if _, _, err := shop.OrderClient.Place(context.Background(), &shop.Order{}, md); err != nil {
 		t.Fatal(err)
 	}
 
 	sent := hub.Runtimes()[0].Client().(*memtransport.Client).Requests()[0]
-	if len(sent.Options) != 1 || sent.Options["request_timeout"] != "2s" {
-		t.Errorf("options = %v, want only request_timeout 2s", sent.Options)
+	if len(sent.Options) != 1 || sent.Options["request_timeout"] != "2000" {
+		t.Errorf("options = %v, want only request_timeout 2000", sent.Options)
 	}
 	if len(sent.Message.Metadata) != 2 || sent.Message.Metadata["Request-Id"] != "7" {
 		t.Errorf("sent metadata = %v, want Request-Id and Mesh-Content-Type only", sent.Message.Metadata)
 	}
-	if len(md) != 2 || md["Mesh-Option-request_timeout"] != "2s" {
+	if len(md) != 2 || md["Transport-Option-request_timeout"] != "2000" {
 		t.Errorf("caller's map = %v, want it unchanged", md)
 	}
 }
@@ -192,7 +192,7 @@ func TestCallReturnsTheReplyMetadataOfAMeshErrorReply(t *testing.T) {
 
 func TestCallDropsOptionKeysFromTheReplyMetadata(t *testing.T) {
 	serveRaw(t, []mesh.Endpoint{{Target: shop.OrderTargets.Place, Handler: func(context.Context, mesh.Message) (mesh.Message, error) {
-		md := map[string]string{"Request-Id": "7", "Mesh-Option-request_timeout": "2s"}
+		md := map[string]string{"Request-Id": "7", "Transport-Option-request_timeout": "2000"}
 		return mesh.Message{Metadata: md, Payload: mustMarshal(t, order("reply"))}, nil
 	}}}, nil)
 
@@ -294,15 +294,15 @@ func TestPublishSplitsOptionKeysFromTheMessageMetadata(t *testing.T) {
 	hub := serveMem(t, shop.OrderService{
 		Placed: func(context.Context, *shop.Order) error { return nil },
 	})
-	md := map[string]string{"Request-Id": "7", "Mesh-Option-publish_timeout": "2s"}
+	md := map[string]string{"Request-Id": "7", "Transport-Option-publish_timeout": "2000"}
 
 	if err := shop.OrderClient.Placed(context.Background(), &shop.Order{}, md); err != nil {
 		t.Fatal(err)
 	}
 
 	sent := hub.Runtimes()[0].Client().(*memtransport.Client).Publishes()[0]
-	if len(sent.Options) != 1 || sent.Options["publish_timeout"] != "2s" {
-		t.Errorf("options = %v, want only publish_timeout 2s", sent.Options)
+	if len(sent.Options) != 1 || sent.Options["publish_timeout"] != "2000" {
+		t.Errorf("options = %v, want only publish_timeout 2000", sent.Options)
 	}
 	if len(sent.Message.Metadata) != 2 || sent.Message.Metadata["Request-Id"] != "7" {
 		t.Errorf("sent metadata = %v, want Request-Id and Mesh-Content-Type only", sent.Message.Metadata)

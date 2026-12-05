@@ -8,7 +8,10 @@ and tests used during development.
 
 `meshoptions/` is package `meshoptions`, the `protoc-gen-go` output of the
 specification's `mesh/options.proto`, whose `go_package` names it. It registers
-the extensions `mesh.kind`, `mesh.consumer_group`, `mesh.transport`, and `mesh.root_prefix`. It is compiled from the
+the extensions `mesh.kind`, `mesh.consumer_group`, `mesh.transport_option`,
+`mesh.template`, `mesh.transport`, `mesh.root_prefix`, and
+`mesh.template_definition`, and defines the messages `TransportOption` and
+`Template`. It is compiled from the
 [proto-service-mesh-api](https://github.com/Paymentbox-com/proto-service-mesh-api)
 tag named by `spec_tag` in the `justfile`.
 
