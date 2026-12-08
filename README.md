@@ -1,5 +1,8 @@
 # proto-service-mesh-go
 
+> This repository has moved to [proto-service-mesh/go](https://github.com/Paymentbox-com/proto-service-mesh/tree/main/go) and is archived. The module is now
+> `github.com/Paymentbox-com/proto-service-mesh/go`, and its releases are tagged `go/vX.Y.Z`.
+
 proto-service-mesh-go is the Go implementation of the
 [Proto Service Mesh API](https://github.com/Paymentbox-com/proto-service-mesh-api).
 It carries protobuf messages over any transport that implements the
